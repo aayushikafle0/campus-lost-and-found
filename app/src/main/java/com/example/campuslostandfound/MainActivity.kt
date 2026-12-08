@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -80,7 +81,7 @@ class MainActivity : AppCompatActivity() {
         val rulesItem = toolbar.menu.add("Rules")
         rulesItem.setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS)
         rulesItem.setOnMenuItemClickListener {
-            androidx.appcompat.app.AlertDialog.Builder(this)
+            AlertDialog.Builder(this)
                 .setTitle("How to Play")
                 .setMessage(
                     "Read each clue and choose where the item was left. " +
@@ -130,11 +131,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (gameStarted) {
-            showRound()
+            showRound(animateClue = false)
         }
     }
 
-    private fun showRound() {
+    private fun showRound(animateClue: Boolean = true) {
         welcomePanel.visibility = View.GONE
 
         if (roundIndex == clues.size) {
@@ -148,6 +149,21 @@ class MainActivity : AppCompatActivity() {
         roundLabel.text = "Clue ${roundIndex + 1} of ${clues.size}"
         scoreLabel.text = "Score: $score"
         clueLabel.text = clue.question
+        clueLabel.animate().cancel()
+        clueLabel.alpha = 1f
+        if (animateClue) {
+            clueLabel.alpha = 0f
+            clueLabel.animate().alpha(1f).setDuration(280).start()
+        }
+
+        scoreLabel.setOnLongClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.secret_hint_title)
+                .setMessage(getString(R.string.secret_hint_message, clue.correctLocation))
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+            true
+        }
 
         answerButtons.forEachIndexed { index, button ->
             val location = clue.locations[index]

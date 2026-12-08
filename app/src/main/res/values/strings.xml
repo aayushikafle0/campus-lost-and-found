@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Campus Lost and Found</string>
+    <string name="secret_hint_title">Secret Hint</string>
+    <string name="secret_hint_message">Try looking in: %1$s.</string>
 </resources>
